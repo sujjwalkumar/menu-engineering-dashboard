@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Menu Engineering Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green-900:#0F5132;
+  --green-800:#134a2f;
+  --green-700:#1B7A4D;
+  --green-100:#E4EFE8;
+  --gold:#D4AF37;
+  --gold-light:#EAD98C;
+  --gold-dark:#A8842A;
+  --cream:#FBF9F4;
+  --gray-100:#F5F4F1;
+  --gray-200:#ECEAE4;
+  --gray-300:#DDD9D0;
+  --charcoal:#1C2620;
+  --text-muted:#5B6B62;
+  --star:#2E8B57;
+  --plow:#3B7EA1;
+  --puzzle:#D98A32;
+  --dog:#B75450;
+  --radius:14px;
+  --shadow:0 2px 10px rgba(15,81,50,0.08), 0 1px 2px rgba(15,81,50,0.06);
+  --shadow-lg:0 12px 32px rgba(15,81,50,0.14);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--gray-100);
+  color:var(--charcoal);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:'Fraunces',serif;margin:0;color:var(--green-900);}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:'Inter',sans-serif;cursor:pointer;}
+::selection{background:var(--gold-light);}
+
+/* ---------- Layout shell ---------- */
+#app{max-width:1400px;margin:0 auto;padding:0 24px 60px;}
+
+/* ---------- Header ---------- */
+.topbar{
+  display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;
+  padding:36px 4px 22px;
+  border-bottom:3px solid var(--green-900);
+  position:relative;
+}
+.topbar::after{
+  content:"";position:absolute;left:0;bottom:-6px;width:120px;height:2px;background:var(--gold);
+}
+.brand-eyebrow{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold-dark);margin-bottom:8px;display:block;font-weight:600;
+}
+.topbar h1{font-size:38px;font-weight:700;line-height:1.05;letter-spacing:-.01em;}
+.topbar .subtitle{color:var(--text-muted);font-size:15px;margin-top:8px;max-width:520px;}
+.credit-tag{margin-top:10px;font-size:11.5px;color:var(--gold-dark);font-weight:600;letter-spacing:.02em;}
+.export-bar{display:flex;gap:10px;flex-wrap:wrap;}
+
+.watermark-overlay{
+  position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='180'%3E%3Ctext x='0' y='100' font-family='Georgia, serif' font-size='22' font-weight='700' letter-spacing='2' fill='rgba(15,81,50,0.075)' transform='rotate(-28 180 90)'%3ESUJJWAL KUMAR%3C/text%3E%3C/svg%3E");
+  background-repeat:repeat;background-size:360px 180px;
+}
+.btn{
+  border:1.5px solid var(--green-900);background:var(--cream);color:var(--green-900);
+  padding:10px 16px;border-radius:9px;font-size:13px;font-weight:600;letter-spacing:.01em;
+  transition:all .15s ease;display:inline-flex;align-items:center;gap:7px;
+}
+.btn:hover{background:var(--green-900);color:#fff;transform:translateY(-1px);box-shadow:var(--shadow);}
+.btn-gold{border-color:var(--gold-dark);background:var(--gold);color:var(--green-900);}
+.btn-gold:hover{background:var(--gold-dark);color:#fff;}
+.btn-ghost{border-color:var(--gray-300);color:var(--text-muted);background:#fff;}
+.btn-ghost:hover{background:var(--gray-200);color:var(--charcoal);transform:none;box-shadow:none;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+
+/* ---------- KPI strip ---------- */
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:26px 0 30px;
+}
+.kpi-card{
+  background:#fff;border-radius:var(--radius);padding:16px 16px 14px;box-shadow:var(--shadow);
+  border-top:3px solid var(--gold);position:relative;overflow:hidden;
+}
+.kpi-card .label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:600;}
+.kpi-card .value{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:var(--green-900);margin-top:6px;}
+.kpi-card .sub{font-size:11px;color:var(--text-muted);margin-top:3px;}
+
+/* ---------- Tabs ---------- */
+.tabs{
+  display:flex;gap:4px;background:var(--gray-200);padding:5px;border-radius:12px;
+  overflow-x:auto;margin-bottom:18px;
+}
+.tab-btn{
+  flex:1;white-space:nowrap;background:transparent;border:none;padding:11px 14px;border-radius:8px;
+  font-size:13.5px;font-weight:600;color:var(--text-muted);transition:all .15s ease;
+}
+.tab-btn.active{background:var(--green-900);color:#fff;box-shadow:var(--shadow);}
+.tab-btn:not(.active):hover{background:var(--gray-300);color:var(--charcoal);}
+
+/* ---------- Filters ---------- */
+.filters-bar{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border-radius:var(--radius);
+  padding:14px 16px;box-shadow:var(--shadow);margin-bottom:22px;
+}
+.filters-bar .f-group{display:flex;flex-direction:column;gap:4px;}
+.filters-bar label{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:600;}
+.filters-bar input,.filters-bar select{
+  font-family:'Inter',sans-serif;font-size:13px;padding:7px 10px;border-radius:7px;
+  border:1.5px solid var(--gray-300);background:var(--cream);min-width:110px;color:var(--charcoal);
+}
+.filters-bar input:focus,.filters-bar select:focus{outline:2px solid var(--gold);border-color:var(--gold);}
+.filters-bar .range-pair{display:flex;gap:6px;align-items:center;}
+.filters-bar .range-pair input{width:70px;}
+.filters-bar .reset-link{
+  margin-left:auto;background:none;border:none;color:var(--green-700);font-size:12.5px;font-weight:600;
+  text-decoration:underline;
+}
+
+/* ---------- Panels ---------- */
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.panel-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:20px;}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.panel-head h2{font-size:20px;}
+.panel-head .desc{color:var(--text-muted);font-size:13px;margin-top:4px;}
+
+/* ---------- Data table ---------- */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--gray-200);}
+table{width:100%;border-collapse:collapse;min-width:920px;}
+thead th{
+  background:var(--green-900);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+  padding:11px 10px;text-align:left;font-weight:600;position:sticky;top:0;
+}
+tbody td{padding:8px 10px;border-bottom:1px solid var(--gray-200);font-size:13.5px;}
+tbody tr:hover{background:var(--cream);}
+tbody tr:nth-child(even){background:rgba(245,244,241,.5);}
+tbody tr:nth-child(even):hover{background:var(--cream);}
+td input, td select{
+  width:100%;border:1px solid transparent;background:transparent;padding:5px 6px;border-radius:6px;
+  font-family:'Inter',sans-serif;font-size:13.5px;color:var(--charcoal);
+}
+td input:hover,td select:hover{border-color:var(--gray-300);}
+td input:focus,td select:focus{border-color:var(--gold);outline:none;background:#fff;box-shadow:0 0 0 3px rgba(212,175,55,.18);}
+td.num{font-family:'IBM Plex Mono',monospace;text-align:right;}
+.badge{
+  display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.02em;
+  color:#fff;
+}
+.badge-star{background:var(--star);}
+.badge-plow{background:var(--plow);}
+.badge-puzzle{background:var(--puzzle);}
+.badge-dog{background:var(--dog);}
+.row-del{background:none;border:none;color:#B75450;font-size:16px;padding:2px 6px;border-radius:6px;}
+.row-del:hover{background:#FBE9E7;}
+.add-row-btn{margin-top:14px;}
+
+/* ---------- Matrix ---------- */
+.matrix-wrap{
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;
+  background:var(--gold);border-radius:16px;padding:3px;box-shadow:var(--shadow-lg);
+  min-height:520px;position:relative;
+}
+.matrix-wrap::before,.matrix-wrap::after{content:"";position:absolute;background:var(--gold);z-index:2;pointer-events:none;}
+.quad{
+  background:var(--cream);position:relative;overflow:hidden;padding:18px;min-height:250px;
+}
+.quad:nth-child(1){border-radius:14px 0 0 0;}
+.quad:nth-child(2){border-radius:0 14px 0 0;}
+.quad:nth-child(3){border-radius:0 0 0 14px;}
+.quad:nth-child(4){border-radius:0 0 14px 0;}
+.quad-head{display:flex;align-items:center;gap:9px;margin-bottom:6px;}
+.quad-emoji{font-size:22px;}
+.quad-title{font-size:16px;font-weight:700;}
+.quad-sub{font-size:11.5px;color:var(--text-muted);margin-bottom:14px;}
+.quad-star .quad-title{color:var(--star);}
+.quad-plow .quad-title{color:var(--plow);}
+.quad-puzzle .quad-title{color:var(--puzzle);}
+.quad-dog .quad-title{color:var(--dog);}
+.quad-plot{position:relative;height:170px;border-top:1px dashed var(--gray-300);padding-top:8px;}
+.chip{
+  position:absolute;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:600;color:#fff;
+  white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.18);
+  cursor:default;transition:transform .15s ease;opacity:0;animation:chipIn .5s ease forwards;
+}
+.chip:hover{transform:translate(-50%,-50%) scale(1.12);z-index:5;}
+@keyframes chipIn{from{opacity:0;transform:translate(-50%,-50%) scale(.4);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+.quad-empty{color:var(--text-muted);font-size:12px;font-style:italic;padding-top:20px;}
+
+/* ---------- Charts ---------- */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.chart-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;}
+.chart-card h3{font-size:14.5px;margin-bottom:10px;}
+.chart-canvas-wrap{position:relative;height:280px;width:100%;display:flex;flex-direction:column;}
+.chart-canvas-wrap svg{flex:1;width:100%;min-height:0;}
+.chart-canvas-wrap-tall{height:340px;}
+.donut-svg{flex:1;min-height:0;display:flex;}
+.svg-legend{display:flex;flex-wrap:wrap;gap:5px 12px;justify-content:center;padding:8px 4px 0;max-height:104px;overflow-y:auto;flex-shrink:0;}
+.legend-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--charcoal);}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.legend-pct{color:var(--text-muted);font-family:'IBM Plex Mono',monospace;}
+
+/* ---------- Recommendations ---------- */
+.rec-group{margin-bottom:26px;}
+.rec-group-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.rec-group-head .dot{width:11px;height:11px;border-radius:50%;}
+.rec-group-head h3{font-size:16px;}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.rec-card{border:1px solid var(--gray-200);border-radius:12px;padding:14px;border-left:4px solid var(--gold);}
+.rec-card h4{font-size:14px;margin-bottom:4px;}
+.rec-card .meta{font-size:11.5px;color:var(--text-muted);margin-bottom:8px;}
+.rec-card ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--charcoal);}
+
+/* ---------- Psychology accordion ---------- */
+.accordion-item{border-bottom:1px solid var(--gray-200);}
+.accordion-item:last-child{border-bottom:none;}
+.accordion-btn{
+  width:100%;text-align:left;background:none;border:none;padding:15px 4px;font-size:14.5px;font-weight:700;
+  color:var(--green-900);display:flex;justify-content:space-between;align-items:center;font-family:'Fraunces',serif;
+}
+.accordion-btn .idx{color:var(--gold-dark);font-family:'IBM Plex Mono',monospace;font-size:12px;margin-right:10px;font-weight:600;}
+.accordion-btn .chev{transition:transform .2s ease;color:var(--text-muted);}
+.accordion-item.open .chev{transform:rotate(180deg);}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .25s ease;}
+.accordion-item.open .accordion-body{max-height:300px;}
+.accordion-body p{margin:0 4px 16px 4px;font-size:13.5px;color:var(--charcoal);line-height:1.65;}
+
+/* ---------- Simulator ---------- */
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.slider-group{margin-bottom:22px;}
+.slider-group label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:8px;}
+.slider-group .slider-val{font-family:'IBM Plex Mono',monospace;color:var(--gold-dark);}
+input[type=range]{
+  width:100%;-webkit-appearance:none;height:5px;background:var(--gray-300);border-radius:3px;outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);
+  border:2.5px solid var(--green-900);cursor:pointer;
+}
+.sim-results{background:var(--green-900);border-radius:var(--radius);padding:20px;color:#fff;}
+.sim-results h3{color:#fff;font-size:15px;margin-bottom:14px;}
+.sim-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.15);font-size:13.5px;}
+.sim-row:last-child{border-bottom:none;}
+.sim-row .delta{font-family:'IBM Plex Mono',monospace;font-weight:600;}
+.delta.up{color:var(--gold-light);}
+.delta.down{color:#F3A8A2;}
+.sim-reset{margin-top:14px;}
+
+/* ---------- Footer ---------- */
+footer{text-align:center;color:var(--text-muted);font-size:12px;padding:26px 0 10px;}
+footer .gold-rule{width:60px;height:2px;background:var(--gold);margin:0 auto 14px;}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1080px){
+  .kpi-strip{grid-template-columns:repeat(3,1fr);}
+  .chart-grid{grid-template-columns:1fr;} 
+  .sim-grid{grid-template-columns:1fr;}
+}
+@media(max-width:640px){
+  #app{padding:0 12px 40px;}
+  .kpi-strip{grid-template-columns:1fr 1fr;}
+  .topbar h1{font-size:26px;}
+  .matrix-wrap{grid-template-columns:1fr;grid-template-rows:auto;}
+  .tabs{gap:2px;}
+  .tab-btn{padding:9px 10px;font-size:12px;}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  .tabs,.filters-bar,.export-bar,.add-row-btn,.row-del,footer{display:none !important;}
+  .tab-panel{display:block !important;margin-bottom:28px;}
+  body{background:#fff;}
+  .panel-card{box-shadow:none;border:1px solid #ddd;}
+  .watermark-overlay{position:fixed !important;display:block !important;}
+}
+</style>
+</head>
+<body>
+<div class="watermark-overlay" aria-hidden="true"></div>
+<div id="app">
+
+  <header class="topbar">
+    <div>
+      <span class="brand-eyebrow">F&amp;B Analytics · Menu Engineering</span>
+      <h1>Restaurant Menu Engineering Dashboard</h1>
+      <div class="subtitle">Analyze profitability, popularity, and optimize menu performance across your entire menu.</div>
+      <div class="credit-tag">Prepared by Sujjwal Kumar</div>
+    </div>
+    <div class="export-bar">
+      <button class="btn btn-ghost btn-sm" id="btnExportCsv">⇩ Export Excel</button>
+      <button class="btn btn-ghost btn-sm" id="btnPrint">🖨 Print Report</button>
+      <button class="btn btn-gold btn-sm" id="btnExportPdf">⇩ Export PDF</button>
+    </div>
+  </header>
+
+
+  <section class="kpi-strip" id="kpiStrip"></section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="data">Menu Data</button>
+    <button class="tab-btn" data-tab="matrix">Matrix</button>
+    <button class="tab-btn" data-tab="analytics">Analytics</button>
+    <button class="tab-btn" data-tab="recs">Recommendations</button>
+    <button class="tab-btn" data-tab="psych">Menu Psychology</button>
+    <button class="tab-btn" data-tab="sim">What‑If Simulator</button>
+  </nav>
+
+  <div class="filters-bar">
+    <div class="f-group">
+      <label>Search</label>
+      <input type="text" id="fSearch" placeholder="Item name…">
+    </div>
+    <div class="f-group">
+      <label>Category</label>
+      <select id="fCategory"><option value="all">All categories</option></select>
+    </div>
+    <div class="f-group">
+      <label>Classification</label>
+      <select id="fClass">
+        <option value="all">All classes</option>
+        <option value="star">⭐ Stars</option>
+        <option value="plow">🐴 Plow Horses</option>
+        <option value="puzzle">🧩 Puzzles</option>
+        <option value="dog">🐶 Dogs</option>
+      </select>
+    </div>
+    <div class="f-group">
+      <label>Price range (₹)</label>
+      <div class="range-pair"><input type="number" id="fPriceMin" placeholder="Min"><span>–</span><input type="number" id="fPriceMax" placeholder="Max"></div>
+    </div>
+    <div class="f-group">
+      <label>Food cost % range</label>
+      <div class="range-pair"><input type="number" id="fCostMin" placeholder="Min"><span>–</span><input type="number" id="fCostMax" placeholder="Max"></div>
+    </div>
+    <button class="reset-link" id="fReset">Reset filters</button>
+  </div>
+
+  <main>
+
+    <!-- ===== DATA TAB ===== -->
+    <section class="tab-panel active" id="tab-data">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>Menu Item Data</h2>
+            <div class="desc">Edit any cell — food cost %, contribution margin, revenue and gross profit recalculate automatically.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Menu Item</th><th>Category</th><th>Price (₹)</th><th>Food Cost (₹)</th><th>Units Sold</th>
+                <th>Food Cost %</th><th>Contrib. Margin</th><th>Revenue</th><th>Gross Profit</th><th>Class</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <button class="btn add-row-btn" id="btnAddRow">+ Add menu item</button>
+      </div>
+    </section>
+
+    <!-- ===== MATRIX TAB ===== -->
+    <section class="tab-panel" id="tab-matrix">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>Menu Engineering Matrix</h2>
+            <div class="desc">Each item is plotted inside its quadrant by relative popularity (horizontal) and relative margin (vertical). Hover a chip for details.</div>
+          </div>
+        </div>
+        <div class="matrix-wrap" id="matrixWrap"></div>
+      </div>
+    </section>
+
+    <!-- ===== ANALYTICS TAB ===== -->
+    <section class="tab-panel" id="tab-analytics">
+      <div class="chart-grid">
+        <div class="chart-card"><h3>Contribution Margin by Item</h3><div class="chart-canvas-wrap" id="chartCM"></div></div>
+        <div class="chart-card"><h3>Revenue by Item</h3><div class="chart-canvas-wrap" id="chartRevenue"></div></div>
+        <div class="chart-card"><h3>Revenue Distribution</h3><div class="chart-canvas-wrap chart-canvas-wrap-tall" id="chartPie"></div></div>
+        <div class="chart-card"><h3>Popularity vs. Contribution Margin</h3><div class="chart-canvas-wrap" id="chartScatter"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== RECOMMENDATIONS TAB ===== -->
+    <section class="tab-panel" id="tab-recs">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>Recommendation Engine</h2>
+            <div class="desc">Action items generated per quadrant, personalized to each item's actual numbers.</div>
+          </div>
+        </div>
+        <div id="recWrap"></div>
+      </div>
+    </section>
+
+    <!-- ===== PSYCHOLOGY TAB ===== -->
+    <section class="tab-panel" id="tab-psych">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>Menu Psychology</h2>
+            <div class="desc">How design, layout and language quietly steer what guests order.</div>
+          </div>
+        </div>
+        <div id="accordionWrap"></div>
+      </div>
+    </section>
+
+    <!-- ===== SIMULATOR TAB ===== -->
+    <section class="tab-panel" id="tab-sim">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>What‑If Simulator</h2>
+            <div class="desc">Model a price change, a food-cost saving, or a sales lift across the current filtered menu — nothing here changes your base data.</div>
+          </div>
+        </div>
+        <div class="sim-grid">
+          <div>
+            <div class="slider-group">
+              <label>Increase price <span class="slider-val" id="valPrice">0%</span></label>
+              <input type="range" id="simPrice" min="-20" max="30" value="0">
+            </div>
+            <div class="slider-group">
+              <label>Reduce food cost <span class="slider-val" id="valCost">0%</span></label>
+              <input type="range" id="simCost" min="-30" max="20" value="0">
+            </div>
+            <div class="slider-group">
+              <label>Increase sales <span class="slider-val" id="valSales">0%</span></label>
+              <input type="range" id="simSales" min="-30" max="50" value="0">
+            </div>
+            <button class="btn btn-ghost sim-reset" id="simReset">Reset simulator</button>
+          </div>
+          <div class="sim-results" id="simResults"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="gold-rule"></div>
+    Restaurant Menu Engineering Dashboard — prepared by Sujjwal Kumar for hands-on F&amp;B cost control.
+  </footer>
+
+</div>
+
+<script>
+/* =====================================================
+   DATA MODEL
+===================================================== */
+let items = [
+  {id:1, name:"Margherita Pizza",   category:"Pizza",     price:450, cost:120, units:380},
+  {id:2, name:"Chicken Alfredo",    category:"Pasta",     price:520, cost:160, units:210},
+  {id:3, name:"Caesar Salad",       category:"Salad",     price:320, cost:90,  units:150},
+  {id:4, name:"Grilled Salmon",     category:"Main Course",price:850, cost:320, units:95},
+  {id:5, name:"Beef Burger",        category:"Burger",    price:380, cost:130, units:340},
+  {id:6, name:"French Fries",       category:"Sides",     price:180, cost:40,  units:410},
+  {id:7, name:"Chocolate Lava Cake",category:"Dessert",   price:280, cost:70,  units:260},
+  {id:8, name:"Virgin Mojito",      category:"Beverage",  price:220, cost:35,  units:300},
+  {id:9, name:"Cappuccino",         category:"Beverage",  price:180, cost:30,  units:220}
+];
+let nextId = 10;
+
+let filters = { search:"", category:"all", cls:"all", priceMin:null, priceMax:null, costMin:null, costMax:null };
+let sim = { price:0, cost:0, sales:0 };
+
+const QUAD_META = {
+  star:  {emoji:"⭐", title:"Stars",       sub:"High popularity · high profit", color:getVar("--star")},
+  plow:  {emoji:"🐴", title:"Plow Horses", sub:"High popularity · low profit",  color:getVar("--plow")},
+  puzzle:{emoji:"🧩", title:"Puzzles",     sub:"Low popularity · high profit",  color:getVar("--puzzle")},
+  dog:   {emoji:"🐶", title:"Dogs",        sub:"Low popularity · low profit",   color:getVar("--dog")}
+};
+function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#999"; }
+
+/* =====================================================
+   CALCULATIONS
+===================================================== */
+function calcItem(it, mult){
+  mult = mult || {price:1, cost:1, units:1};
+  const price = it.price * mult.price;
+  const cost  = it.cost  * mult.cost;
+  const units = Math.max(0, Math.round(it.units * mult.units));
+  const foodCostPct = price>0 ? (cost/price*100) : 0;
+  const cm = price - cost;
+  const revenue = price * units;
+  const grossProfit = cm * units;
+  return {...it, price, cost, units, foodCostPct, cm, revenue, grossProfit};
+}
+
+function computeMenu(list, mult){
+  const calced = list.map(it=>calcItem(it, mult));
+  const n = calced.length || 1;
+  const totalUnits = calced.reduce((s,i)=>s+i.units,0);
+  const avgCM = calced.reduce((s,i)=>s+i.cm,0) / n;
+  const popThreshold = (100/n) * 0.7;
+  calced.forEach(i=>{
+    i.popularityPct = totalUnits ? (i.units/totalUnits*100) : 0;
+    const highPop = i.popularityPct >= popThreshold;
+    const highCM = i.cm >= avgCM;
+    i.quadrant = highPop && highCM ? "star" : highPop && !highCM ? "plow" : !highPop && highCM ? "puzzle" : "dog";
+  });
+  return { items: calced, avgCM, popThreshold, totalUnits,
+    totalRevenue: calced.reduce((s,i)=>s+i.revenue,0),
+    totalGrossProfit: calced.reduce((s,i)=>s+i.grossProfit,0),
+    avgFoodCostPct: calced.reduce((s,i)=>s+i.foodCostPct,0)/n
+  };
+}
+
+function applyFilters(calced){
+  return calced.filter(i=>{
+    if(filters.search && !i.name.toLowerCase().includes(filters.search.toLowerCase())) return false;
+    if(filters.category!=="all" && i.category!==filters.category) return false;
+    if(filters.cls!=="all" && i.quadrant!==filters.cls) return false;
+    if(filters.priceMin!=null && i.price<filters.priceMin) return false;
+    if(filters.priceMax!=null && i.price>filters.priceMax) return false;
+    if(filters.costMin!=null && i.foodCostPct<filters.costMin) return false;
+    if(filters.costMax!=null && i.foodCostPct>filters.costMax) return false;
+    return true;
+  });
+}
+
+function fmt(n){ return "₹" + Number(n).toLocaleString('en-IN', {maximumFractionDigits:0}); }
+function fmt1(n){ return Number(n).toFixed(1); }
+
+/* =====================================================
+   RENDER: KPI STRIP
+===================================================== */
+function renderKPIs(menu){
+  const c = menu.items;
+  document.getElementById('kpiStrip').innerHTML = `
+    <div class="kpi-card"><div class="label">Total Menu Items</div><div class="value">${c.length}</div></div>
+    <div class="kpi-card"><div class="label">Avg Food Cost %</div><div class="value">${fmt1(menu.avgFoodCostPct)}%</div></div>
+    <div class="kpi-card"><div class="label">Avg Contrib. Margin</div><div class="value">${fmt(menu.avgCM)}</div></div>
+    <div class="kpi-card"><div class="label">Total Units Sold</div><div class="value">${menu.totalUnits.toLocaleString('en-IN')}</div></div>
+    <div class="kpi-card"><div class="label">Total Revenue</div><div class="value">${fmt(menu.totalRevenue)}</div></div>
+    <div class="kpi-card"><div class="label">Total Gross Profit</div><div class="value">${fmt(menu.totalGrossProfit)}</div></div>
+  `;
+}
+
+/* =====================================================
+   RENDER: TABLE
+===================================================== */
+function renderTable(displayItems){
+  const body = document.getElementById('tableBody');
+  body.innerHTML = displayItems.map(i=>`
+    <tr data-id="${i.id}">
+      <td><input type="text" value="${i.name}" data-field="name"></td>
+      <td><input type="text" value="${i.category}" data-field="category"></td>
+      <td class="num"><input type="number" value="${i.price}" data-field="price" style="text-align:right"></td>
+      <td class="num"><input type="number" value="${i.cost}" data-field="cost" style="text-align:right"></td>
+      <td class="num"><input type="number" value="${i.units}" data-field="units" style="text-align:right"></td>
+      <td class="num mono">${fmt1(i.foodCostPct)}%</td>
+      <td class="num mono">${fmt(i.cm)}</td>
+      <td class="num mono">${fmt(i.revenue)}</td>
+      <td class="num mono">${fmt(i.grossProfit)}</td>
+      <td><span class="badge badge-${i.quadrant}">${QUAD_META[i.quadrant].emoji} ${QUAD_META[i.quadrant].title}</span></td>
+      <td><button class="row-del" data-id="${i.id}" title="Remove item">✕</button></td>
+    </tr>
+  `).join('') || `<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:24px;">No items match the current filters.</td></tr>`;
+}
+
+/* =====================================================
+   RENDER: MATRIX
+===================================================== */
+function renderMatrix(fullMenu, displayItems){
+  const wrap = document.getElementById('matrixWrap');
+  const displayIds = new Set(displayItems.map(i=>i.id));
+  const order = ["star","plow","puzzle","dog"];
+  wrap.innerHTML = order.map(q=>{
+    const meta = QUAD_META[q];
+    const groupAll = fullMenu.items.filter(i=>i.quadrant===q);
+    const group = groupAll.filter(i=>displayIds.has(i.id));
+    const maxPop = Math.max(1, ...groupAll.map(i=>i.popularityPct));
+    const maxCM  = Math.max(1, ...groupAll.map(i=>i.cm));
+    const minCM  = Math.min(0, ...groupAll.map(i=>i.cm));
+    const chips = group.map((i,idx)=>{
+      const x = 10 + (i.popularityPct/maxPop)*80;
+      const yRaw = (i.cm-minCM)/((maxCM-minCM)||1);
+      const y = 90 - yRaw*80;
+      return `<span class="chip" title="${i.name} — ${fmt1(i.popularityPct)}% popularity, ${fmt(i.cm)} margin, ${fmt1(i.foodCostPct)}% food cost"
+        style="left:${x}%;top:${y}%;background:${meta.color};animation-delay:${idx*0.05}s">${i.name}</span>`;
+    }).join('');
+    return `
+      <div class="quad quad-${q}">
+        <div class="quad-head"><span class="quad-emoji">${meta.emoji}</span><span class="quad-title">${meta.title}</span></div>
+        <div class="quad-sub">${meta.sub} · ${group.length} item${group.length===1?'':'s'}</div>
+        <div class="quad-plot">${group.length ? chips : '<div class="quad-empty">No items in view</div>'}</div>
+      </div>`;
+  }).join('');
+}
+
+/* =====================================================
+   RENDER: CHARTS (pure inline SVG — no external library,
+   so charts never depend on a CDN loading successfully)
+===================================================== */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function svgBarChart(items, valueFn, colorFn){
+  const w=480, h=280, pad={top:14,right:14,bottom:60,left:48};
+  const plotW=w-pad.left-pad.right, plotH=h-pad.top-pad.bottom;
+  const maxVal = Math.max(1, ...items.map(valueFn), 0);
+  const gap=8;
+  const barW = items.length ? Math.max(4,(plotW/items.length)-gap) : 0;
+  let grid='';
+  for(let t=0;t<=4;t++){
+    const val = maxVal*t/4;
+    const y = pad.top+plotH-(val/maxVal)*plotH;
+    grid += `<line x1="${pad.left}" y1="${y}" x2="${w-pad.right}" y2="${y}" stroke="#ECEAE4" stroke-width="1"/>`;
+    grid += `<text x="${pad.left-6}" y="${y+3}" font-size="8.5" text-anchor="end" fill="#5B6B62" font-family="IBM Plex Mono, monospace">${fmt(val)}</text>`;
+  }
+  let bars='';
+  items.forEach((it,idx)=>{
+    const val = valueFn(it);
+    const barH = maxVal? Math.max(0,(val/maxVal))*plotH : 0;
+    const x = pad.left + idx*(barW+gap) + gap/2;
+    const y = pad.top + plotH - barH;
+    const short = it.name.length>11 ? it.name.slice(0,10)+'…' : it.name;
+    const lx = x+barW/2, ly = pad.top+plotH+12;
+    bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${colorFn(it,idx)}"><title>${esc(it.name)}: ${fmt(val)}</title></rect>`;
+    bars += `<text x="${lx.toFixed(1)}" y="${ly}" font-size="8.5" fill="#5B6B62" text-anchor="end" transform="rotate(-42 ${lx.toFixed(1)} ${ly})" font-family="Inter, sans-serif">${esc(short)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bar chart">${grid}${bars}</svg>`;
+}
+
+function svgDonutChart(items, valueFn, colorFn){
+  const w=280,h=170, cx=w/2, cy=h/2, r=68, sw=30;
+  const total = items.reduce((s,i)=>s+valueFn(i),0) || 1;
+  const circ = 2*Math.PI*r;
+  let cum=0, segs='';
+  items.forEach((it,idx)=>{
+    const val = valueFn(it);
+    const dash = (val/total)*circ;
+    segs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${colorFn(it,idx)}" stroke-width="${sw}" stroke-dasharray="${dash.toFixed(1)} ${(circ-dash).toFixed(1)}" stroke-dashoffset="${(-cum).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"><title>${esc(it.name)}: ${fmt(val)} (${(val/total*100).toFixed(1)}%)</title></circle>`;
+    cum += dash;
+  });
+  const label = fmt(total);
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Revenue distribution donut chart">
+    ${segs}
+    <text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="9.5" fill="#5B6B62" font-family="Inter, sans-serif">Total Revenue</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="13" font-weight="700" fill="#0F5132" font-family="IBM Plex Mono, monospace">${label}</text>
+  </svg>`;
+}
+
+function svgScatterChart(items){
+  const w=480,h=280, pad={top:14,right:14,bottom:34,left:52};
+  const plotW=w-pad.left-pad.right, plotH=h-pad.top-pad.bottom;
+  const maxX = Math.max(1, ...items.map(i=>i.popularityPct));
+  const minY = Math.min(0, ...items.map(i=>i.cm));
+  const maxY = Math.max(1, ...items.map(i=>i.cm));
+  const sx = v => pad.left + (v/maxX)*plotW;
+  const sy = v => pad.top + plotH - ((v-minY)/((maxY-minY)||1))*plotH;
+  let axes = `<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top+plotH}" stroke="#DDD9D0"/>`;
+  axes += `<line x1="${pad.left}" y1="${pad.top+plotH}" x2="${pad.left+plotW}" y2="${pad.top+plotH}" stroke="#DDD9D0"/>`;
+  axes += `<text x="${pad.left+plotW/2}" y="${h-4}" text-anchor="middle" font-size="9" fill="#5B6B62" font-family="Inter, sans-serif">Popularity %</text>`;
+  axes += `<text x="11" y="${pad.top+plotH/2}" text-anchor="middle" font-size="9" fill="#5B6B62" font-family="Inter, sans-serif" transform="rotate(-90 11 ${pad.top+plotH/2})">Contribution Margin</text>`;
+  let points='';
+  items.forEach(it=>{
+    const cx=sx(it.popularityPct).toFixed(1), cy=sy(it.cm).toFixed(1);
+    points += `<circle cx="${cx}" cy="${cy}" r="7" fill="${QUAD_META[it.quadrant].color}" fill-opacity="0.88" stroke="#fff" stroke-width="1.5"><title>${esc(it.name)}: ${fmt1(it.popularityPct)}% pop, ${fmt(it.cm)} CM</title></circle>`;
+  });
+  const order=["star","plow","puzzle","dog"];
+  let legend='';
+  order.forEach((q,idx)=>{
+    const lx = w-118, ly = 16+idx*15;
+    legend += `<rect x="${lx}" y="${ly-7}" width="9" height="9" rx="2" fill="${QUAD_META[q].color}"/><text x="${lx+13}" y="${ly+1}" font-size="8.5" fill="#5B6B62" font-family="Inter, sans-serif">${QUAD_META[q].title}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Scatter plot">${axes}${points}${legend}</svg>`;
+}
+
+function pieColor(i){
+  const palette = [getVar('--green-900'), getVar('--gold'), getVar('--plow'), getVar('--puzzle'), getVar('--dog'), getVar('--star'), getVar('--green-700'), getVar('--gold-dark'), '#8B6BA8', '#4C9A9A'];
+  return palette[i % palette.length];
+}
+
+function renderCharts(displayItems){
+  document.getElementById('chartCM').innerHTML =
+    svgBarChart(displayItems, i=>i.cm, i=>QUAD_META[i.quadrant].color);
+
+  document.getElementById('chartRevenue').innerHTML =
+    svgBarChart(displayItems, i=>i.revenue, ()=>getVar('--green-700'));
+
+  const total = displayItems.reduce((s,i)=>s+i.revenue,0) || 1;
+  const legend = displayItems.map((it,idx)=>{
+    const pct = (it.revenue/total*100).toFixed(1);
+    return `<span class="legend-chip"><span class="legend-dot" style="background:${pieColor(idx)}"></span>${esc(it.name)}&nbsp;<span class="legend-pct">${pct}%</span></span>`;
+  }).join('');
+  document.getElementById('chartPie').innerHTML =
+    `<div class="donut-svg">${svgDonutChart(displayItems, i=>i.revenue, (it,idx)=>pieColor(idx))}</div><div class="svg-legend">${legend || '<span class="legend-chip">No items in view</span>'}</div>`;
+
+  document.getElementById('chartScatter').innerHTML = svgScatterChart(displayItems);
+}
+
+/* =====================================================
+   RENDER: RECOMMENDATIONS
+===================================================== */
+const QUAD_ACTIONS = {
+  star:["Feature prominently in the top-right / eye-catch zone of the menu","Consider a modest price increase — demand is proven","Train staff to actively recommend this item","Protect quality consistency; this item carries the menu"],
+  plow:["Look for portion or plating ways to trim food cost without hurting perceived value","Bundle with a high-margin beverage or side to lift ticket profit","Avoid discounting further — it's already the volume driver","Reposition slightly lower on the page so it doesn't out-compete Stars"],
+  puzzle:["Rewrite the description to sell the ingredients and story","Move it to a higher-visibility position (top third, boxed, or with a chef's icon)","Add server-recommendation prompts or a limited-time push","Test a small price reduction only if popularity stays flat after two menu cycles"],
+  dog:["Consider removing it at the next menu refresh","If it stays, reprice or re-engineer the recipe to lift margin","Audit whether it's a legacy item kept out of habit rather than demand","Check pairing sales — sometimes a Dog quietly supports a Star"]
+};
+function renderRecommendations(fullMenu, displayItems){
+  const wrap = document.getElementById('recWrap');
+  const order = ["star","plow","puzzle","dog"];
+  const displayIds = new Set(displayItems.map(i=>i.id));
+  wrap.innerHTML = order.map(q=>{
+    const group = fullMenu.items.filter(i=>i.quadrant===q && displayIds.has(i.id));
+    if(!group.length) return '';
+    const meta = QUAD_META[q];
+    return `
+      <div class="rec-group">
+        <div class="rec-group-head"><span class="dot" style="background:${meta.color}"></span><h3>${meta.emoji} ${meta.title} — ${group.length} item${group.length===1?'':'s'}</h3></div>
+        <div class="rec-grid">
+          ${group.map(i=>`
+            <div class="rec-card" style="border-left-color:${meta.color}">
+              <h4>${i.name}</h4>
+              <div class="meta">${fmt1(i.foodCostPct)}% food cost · ${fmt1(i.popularityPct)}% of mix · ${fmt(i.cm)} margin</div>
+              <ul>${QUAD_ACTIONS[q].slice(0,3).map(a=>`<li>${a}</li>`).join('')}</ul>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  }).join('') || `<div style="color:var(--text-muted);font-size:13px;">No items match the current filters.</div>`;
+}
+
+/* =====================================================
+   MENU PSYCHOLOGY (static content)
+===================================================== */
+const PSYCH_TOPICS = [
+  {t:"Golden Triangle", d:"Guests' eyes typically land first in the centre of a page, then sweep to the top-right, then the top-left. Placing your highest-margin Stars inside that path — rather than buried mid-list — puts them in front of the eye before the guest has decided what to order."},
+  {t:"Eye Movement", d:"Reading follows predictable patterns (often an F- or Z-shape on dense pages). Short, scannable category headers and generous line spacing keep the eye moving toward the items you want noticed, instead of losing it in a wall of text."},
+  {t:"Visual Hierarchy", d:"Size, weight and whitespace tell a guest what matters before they read a word. Reserve boxes, larger type or a small icon for the two or three dishes you most want ordered — using it on everything cancels the effect."},
+  {t:"Decoy Pricing", d:"Adding a deliberately over-priced anchor item next to a mid-tier dish makes the mid-tier price feel reasonable by comparison, nudging guests toward the option you actually want to sell."},
+  {t:"Anchoring", d:"The first price a guest sees sets their reference point for everything after it. Opening a section with a premium dish makes the rest of the section read as good value, even if nothing else changed."},
+  {t:"Price Formatting", d:"Dropping currency symbols and decimal points (₹450 rather than ₹450.00) reduces the 'pain of paying' associated with reading a full price, and listing prices in-line with the description (not in a rigid right-hand column) discourages top-to-bottom price scanning."},
+  {t:"Menu Colors", d:"Color carries appetite and brand cues before any text is read — warm tones like deep green and gold (as used in this dashboard) read as premium and appetising, while red in small doses can prompt urgency. Avoid blue near food photography; it's rarely read as appetising."},
+  {t:"Typography", d:"A confident display face for dish names paired with a clean, highly legible body face for descriptions lets guests read quickly without fatigue — while still feeling designed rather than generic. Avoid more than two typefaces on one menu."},
+  {t:"Whitespace", d:"Crowding a page with items makes every dish compete for attention and often reads as lower-end. Deliberate empty space around featured items signals quality and gives the eye somewhere to rest before it commits to an order."},
+  {t:"Descriptions", d:"Specific, sensory language (origin, texture, preparation method) increases sales more reliably than generic naming — a dish described by its ingredients and method typically outsells the same dish under a plain name."},
+  {t:"Signature Items", d:"Every strong menu benefits from one or two dishes positioned as 'ours alone' — a house specialty framed with a short story. It gives guests a reason to choose your restaurant specifically, not just this cuisine generally."},
+  {t:"Chef Recommendations", d:"A small 'chef's recommendation' marker borrows authority — guests default to trusting an expert's pick when they're uncertain, which is most of the time. Use it sparingly, on two or three items, or it loses its weight."},
+  {t:"Icons", d:"Small, consistent icons (spice level, vegetarian, chef's pick) let guests filter the menu visually in seconds without reading every line — but only if the icon set stays minimal and consistent across the whole menu."}
+];
+function renderPsychology(){
+  const wrap = document.getElementById('accordionWrap');
+  wrap.innerHTML = PSYCH_TOPICS.map((p,idx)=>`
+    <div class="accordion-item${idx===0?' open':''}">
+      <button class="accordion-btn" data-idx="${idx}"><span><span class="idx">${String(idx+1).padStart(2,'0')}</span>${p.t}</span><span class="chev">⌄</span></button>
+      <div class="accordion-body"><p>${p.d}</p></div>
+    </div>
+  `).join('');
+  wrap.querySelectorAll('.accordion-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      btn.parentElement.classList.toggle('open');
+    });
+  });
+}
+
+/* =====================================================
+   SIMULATOR
+===================================================== */
+function renderSimulator(displayItemsBase){
+  const mult = { price: 1+sim.price/100, cost: 1+sim.cost/100, units: 1+sim.sales/100 };
+  const before = computeMenu(displayItemsBase, {price:1,cost:1,units:1});
+  const after  = computeMenu(displayItemsBase, mult);
+
+  document.getElementById('valPrice').textContent = (sim.price>=0?'+':'') + sim.price + '%';
+  document.getElementById('valCost').textContent  = (sim.cost>=0?'+':'') + sim.cost + '%';
+  document.getElementById('valSales').textContent = (sim.sales>=0?'+':'') + sim.sales + '%';
+
+  const rows = [
+    {label:'Total Revenue', b:before.totalRevenue, a:after.totalRevenue, isCurrency:true},
+    {label:'Total Gross Profit', b:before.totalGrossProfit, a:after.totalGrossProfit, isCurrency:true},
+    {label:'Avg Food Cost %', b:before.avgFoodCostPct, a:after.avgFoodCostPct, isCurrency:false},
+    {label:'Avg Contribution Margin', b:before.avgCM, a:after.avgCM, isCurrency:true}
+  ];
+  document.getElementById('simResults').innerHTML = `
+    <h3>Simulated impact on current view (${displayItemsBase.length} items)</h3>
+    ${rows.map(r=>{
+      const delta = r.a - r.b;
+      const pct = r.b!==0 ? (delta/r.b*100) : 0;
+      const cls = delta>0.001?'up':delta<-0.001?'down':'';
+      const val = r.isCurrency ? fmt(r.a) : fmt1(r.a)+'%';
+      return `<div class="sim-row"><span>${r.label}</span><span class="delta ${cls}">${val} &nbsp;(${pct>=0?'+':''}${fmt1(pct)}%)</span></div>`;
+    }).join('')}
+  `;
+}
+
+/* =====================================================
+   MASTER RENDER
+===================================================== */
+function render(){
+  const fullMenu = computeMenu(items, {price:1,cost:1,units:1});
+  populateCategoryOptions(fullMenu.items);
+  const displayItems = applyFilters(fullMenu.items);
+  const displayBaseItems = items.filter(it=> displayItems.some(d=>d.id===it.id));
+
+  renderKPIs(fullMenu);
+  renderTable(displayItems);
+  renderMatrix(fullMenu, displayItems);
+  renderCharts(displayItems);
+  renderRecommendations(fullMenu, displayItems);
+  renderSimulator(displayBaseItems.length ? displayBaseItems : items);
+}
+
+function populateCategoryOptions(calced){
+  const sel = document.getElementById('fCategory');
+  const current = sel.value;
+  const cats = Array.from(new Set(calced.map(i=>i.category))).sort();
+  sel.innerHTML = `<option value="all">All categories</option>` + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  sel.value = cats.includes(current) ? current : 'all';
+}
+
+/* =====================================================
+   EVENTS
+===================================================== */
+document.getElementById('tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('.tab-btn'); if(!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+});
+
+document.getElementById('tableBody').addEventListener('change', e=>{
+  const input = e.target.closest('input'); if(!input) return;
+  const tr = input.closest('tr'); const id = Number(tr.dataset.id);
+  const field = input.dataset.field;
+  const item = items.find(i=>i.id===id); if(!item) return;
+  item[field] = (field==='name'||field==='category') ? input.value : Number(input.value)||0;
+  render();
+});
+document.getElementById('tableBody').addEventListener('click', e=>{
+  const btn = e.target.closest('.row-del'); if(!btn) return;
+  items = items.filter(i=>i.id !== Number(btn.dataset.id));
+  render();
+});
+document.getElementById('btnAddRow').addEventListener('click', ()=>{
+  items.push({id:nextId++, name:"New Menu Item", category:"General", price:200, cost:60, units:50});
+  render();
+  document.querySelector('#tableBody tr:last-child input')?.focus();
+});
+
+['fSearch','fCategory','fClass','fPriceMin','fPriceMax','fCostMin','fCostMax'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{
+    filters.search = document.getElementById('fSearch').value;
+    filters.category = document.getElementById('fCategory').value;
+    filters.cls = document.getElementById('fClass').value;
+    filters.priceMin = document.getElementById('fPriceMin').value ? Number(document.getElementById('fPriceMin').value) : null;
+    filters.priceMax = document.getElementById('fPriceMax').value ? Number(document.getElementById('fPriceMax').value) : null;
+    filters.costMin = document.getElementById('fCostMin').value ? Number(document.getElementById('fCostMin').value) : null;
+    filters.costMax = document.getElementById('fCostMax').value ? Number(document.getElementById('fCostMax').value) : null;
+    render();
+  });
+});
+document.getElementById('fReset').addEventListener('click', ()=>{
+  filters = { search:"", category:"all", cls:"all", priceMin:null, priceMax:null, costMin:null, costMax:null };
+  document.getElementById('fSearch').value='';
+  document.getElementById('fCategory').value='all';
+  document.getElementById('fClass').value='all';
+  document.getElementById('fPriceMin').value='';
+  document.getElementById('fPriceMax').value='';
+  document.getElementById('fCostMin').value='';
+  document.getElementById('fCostMax').value='';
+  render();
+});
+
+['simPrice','simCost','simSales'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', e=>{
+    const key = id.replace('sim','').toLowerCase();
+    sim[key] = Number(e.target.value);
+    const fullMenu = computeMenu(items, {price:1,cost:1,units:1});
+    const displayItems = applyFilters(fullMenu.items);
+    const displayBaseItems = items.filter(it=> displayItems.some(d=>d.id===it.id));
+    renderSimulator(displayBaseItems.length ? displayBaseItems : items);
+  });
+});
+document.getElementById('simReset').addEventListener('click', ()=>{
+  sim = {price:0, cost:0, sales:0};
+  document.getElementById('simPrice').value=0;
+  document.getElementById('simCost').value=0;
+  document.getElementById('simSales').value=0;
+  render();
+});
+
+document.getElementById('btnExportCsv').addEventListener('click', ()=>{
+  const fullMenu = computeMenu(items, {price:1,cost:1,units:1});
+  const header = ["Menu Item","Category","Price","Food Cost","Units Sold","Food Cost %","Contribution Margin","Revenue","Gross Profit","Classification"];
+  const rows = fullMenu.items.map(i=>[i.name,i.category,i.price,i.cost,i.units,fmt1(i.foodCostPct),Math.round(i.cm),Math.round(i.revenue),Math.round(i.grossProfit),QUAD_META[i.quadrant].title]);
+  const csv = [header, ...rows].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'menu-engineering-report.csv';
+  link.click();
+});
+
+function printReport(){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('active'));
+  window.print();
+  setTimeout(()=>{
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('tab-data').classList.add('active');
+  }, 300);
+}
+document.getElementById('btnPrint').addEventListener('click', printReport);
+document.getElementById('btnExportPdf').addEventListener('click', printReport);
+
+/* =====================================================
+   INIT
+===================================================== */
+renderPsychology();
+render();
+</script>
+</body>
+</html>
